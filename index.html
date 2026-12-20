@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Julian Low · GTM &amp; Sales Operator · Founding Partner · Operator-VC</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-base: #040908;
+      --surface-panel: rgba(4, 10, 8, 0.76);
+      --surface-card: rgba(6, 15, 12, 0.68);
+      --surface-card-hover: rgba(9, 22, 17, 0.84);
+      --border-hairline: rgba(52, 211, 153, 0.16);
+      --border-strong: rgba(52, 211, 153, 0.34);
+      --text-primary: #ecf5f0;
+      --text-secondary: #a8c2b5;
+      --accent-green: #10b981;
+      --accent-bright: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      max-width: 100vw;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      overflow-x: clip;
+      max-width: 100vw;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #040908;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(52, 211, 153, 0.25);
+      border-radius: 9999px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Fixed 3D Skyline Background */
+    #sky-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(
+        ellipse 130% 80% at 58% 58%,
+        #071510 0%,
+        #040b09 55%,
+        #020605 100%
+      );
+      pointer-events: none;
+    }
+
+    #city-canvas-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+    }
+
+    #city-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #city-canvas-wrap canvas:active {
+      cursor: grabbing;
+    }
+
+    .readability-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          90deg,
+          rgba(3, 8, 6, 0.80) 0%,
+          rgba(3, 8, 6, 0.56) 52%,
+          rgba(3, 8, 6, 0.22) 100%
+        ),
+        radial-gradient(
+          ellipse at 55% 55%,
+          transparent 48%,
+          rgba(2, 6, 5, 0.65) 100%
+        );
+      transition: opacity 0.4s ease;
+    }
+
+    .editorial-shell {
+      position: relative;
+      z-index: 10;
+      transition: opacity 0.38s ease;
+    }
+
+    body.skyline-inspect .editorial-shell,
+    body.skyline-inspect .readability-veil {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .topbar-glass {
+      background: rgba(4, 9, 8, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .nav-scroll-rail {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 0.45rem;
+      padding-bottom: 2px;
+      mask-image: linear-gradient(90deg, #000 0%, #000 94%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 94%, transparent 100%);
+    }
+    .nav-scroll-rail::-webkit-scrollbar {
+      display: none;
+    }
+    @media (min-width: 640px) {
+      .nav-scroll-rail {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        gap: 0.55rem;
+        mask-image: none;
+        -webkit-mask-image: none;
+      }
+    }
+
+    .editorial-card {
+      background: var(--surface-card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .editorial-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-card-hover);
+    }
+
+    .editorial-panel {
+      background: var(--surface-panel);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+    }
+
+    .hairline-divider {
+      border-color: var(--border-hairline);
+    }
+
+    .nav-link {
+      color: var(--text-secondary);
+      transition: color 0.16s ease;
+      white-space: nowrap;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--accent-bright);
+    }
+
+    .nav-sep {
+      color: rgba(52, 211, 153, 0.35);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .btn-primary-editorial {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      color: #d1fae5;
+      border-radius: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary-editorial:hover {
+      background: rgba(16, 185, 129, 0.26);
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    .btn-ghost-editorial {
+      background: rgba(6, 15, 12, 0.65);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-ghost-editorial:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    section {
+      scroll-margin-top: 5.25rem;
+    }
+
+    .skyline-pill {
+      background: rgba(4, 11, 9, 0.84);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .skyline-pill:hover {
+      border-color: #34d399;
+      color: #ecfdf5;
+    }
+
+    #copy-toast {
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Live 3D Singapore Marina Bay Green Wireframe Background -->
+  <div id="sky-backdrop" aria-hidden="true"></div>
+  <div id="city-canvas-wrap"></div>
+  <div class="readability-veil" aria-hidden="true"></div>
+
+  <!-- Clipboard Toast -->
+  <div
+    id="copy-toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-16 right-5 z-50 pointer-events-none opacity-0 translate-y-2 skyline-pill mono text-xs px-3.5 py-2 rounded-lg shadow-lg"
+  >
+    copied link to clipboard
+  </div>
+
+  <div class="editorial-shell">
+    <!-- Sticky Minimal Top Bar -->
+    <header class="topbar-glass sticky top-0 z-30">
+      <div class="max-w-4xl mx-auto px-4 sm:px-8 min-h-[3.5rem] py-1.5 flex items-center justify-between gap-4">
+        <nav aria-label="Primary sections" class="nav-scroll-rail mono text-[11px] sm:text-xs w-full">
+          <a href="#highlights" class="nav-link">Highlights</a>
+          <span class="nav-sep" aria-hidden="true">|</span>
+          <a href="#work" class="nav-link">Work</a>
+          <span class="nav-sep" aria-hidden="true">|</span>
+          <a href="#past-work-experience" class="nav-link">Past Work Experience</a>
+          <span class="nav-sep" aria-hidden="true">|</span>
+          <a href="#core-competencies" class="nav-link">Core Competencies</a>
+          <span class="nav-sep" aria-hidden="true">|</span>
+          <a href="#ai-interests" class="nav-link">AI Interests</a>
+          <span class="nav-sep" aria-hidden="true">|</span>
+          <a href="#networks" class="nav-link">Networks</a>
+          <span class="nav-sep" aria-hidden="true">|</span>
+          <a href="#contact" class="nav-link">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Editorial Column -->
+    <main id="top" class="max-w-4xl mx-auto px-4 sm:px-8 pt-7 sm:pt-16 pb-24" style="padding-bottom: max(6rem, env(safe-area-inset-bottom));">
+
+      <!-- HERO SECTION -->
+      <section aria-labelledby="hero-heading" class="editorial-panel p-6 sm:p-9">
+        <h1 id="hero-heading" class="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.1]">
+          Julian Low
+        </h1>
+
+        <p class="mono text-xs sm:text-[13px] text-emerald-300/90 mt-2.5">
+          Go-To-Market (GTM) &amp; Sales Operator | Founding Partner | Operator-VC
+        </p>
+
+        <p class="text-lg sm:text-2xl font-medium text-slate-100 leading-snug mt-5 max-w-2xl">
+          I invest and help take zero-to-one ventures from cold start to repeatable enterprise ARR, build ABM engines, and deploy practical multi-agent workflows across APAC.
+        </p>
+
+        <p class="text-sm sm:text-[15px] text-slate-300/90 leading-relaxed mt-3.5 max-w-2xl">
+          Hands-on SaaS co-founder (<strong class="text-white font-medium">Zopim</strong>, acquired by <strong class="text-white font-medium">Zendesk</strong>), enterprise AI growth operator, and Founding Partner at <strong class="text-white font-medium">Starstorm Ventures</strong> in Singapore.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 mt-6">
+          <a href="#contact" class="btn-primary-editorial text-xs sm:text-sm font-medium px-4 py-2.5">
+            Get in touch
+          </a>
+          <a href="#work" class="btn-ghost-editorial text-xs sm:text-sm px-4 py-2.5">
+            View track record
+          </a>
+        </div>
+
+        <div class="mono text-[11px] sm:text-xs text-slate-400 mt-6 pt-5 border-t hairline-divider flex flex-wrap items-center gap-y-1.5">
+          <a href="https://sg.linkedin.com/in/julian-low-" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300 underline decoration-emerald-500/30 underline-offset-4">
+            LinkedIn
+          </a>
+          <span class="mx-2.5 text-slate-600">·</span>
+          <span>Singapore &amp; APAC</span>
+        </div>
+      </section>
+
+      <!-- 01. HIGHLIGHTS -->
+      <section id="highlights" aria-labelledby="highlights-heading" class="mt-14 sm:mt-16">
+        <div class="flex items-baseline justify-between border-b hairline-divider pb-2.5 mb-5">
+          <h2 id="highlights-heading" class="text-lg sm:text-xl font-semibold text-white tracking-tight">
+            Highlights
+          </h2>
+          <span class="mono text-[11px] text-emerald-400/80">track record snapshot</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <article class="editorial-card p-5">
+            <div class="flex items-center justify-between mono text-[11px] mb-3">
+              <span class="text-slate-400">01</span>
+              <span class="text-emerald-400">0 → EXIT</span>
+            </div>
+            <div class="text-2xl sm:text-[26px] font-bold tracking-tight text-white">
+              Zopim <span class="text-emerald-400 font-normal">→</span> Zendesk
+            </div>
+            <p class="mono text-[11px] text-slate-300/80 mt-1.5 uppercase tracking-wide">
+              CO-FOUNDER B2B SAAS EXIT
+            </p>
+          </article>
+
+          <article class="editorial-card p-5">
+            <div class="flex items-center justify-between mono text-[11px] mb-3">
+              <span class="text-slate-400">02</span>
+              <span class="text-emerald-400">GTM SUPPORT</span>
+            </div>
+            <div class="text-2xl sm:text-[26px] font-bold tracking-tight text-white">
+              $400K <span class="text-emerald-400 font-normal">→</span> $5.6M
+            </div>
+            <p class="mono text-[11px] text-slate-300/80 mt-1.5 uppercase tracking-wide">
+              HELPED WIZ.AI SCALE IN 12 MONTHS
+            </p>
+          </article>
+
+          <article class="editorial-card p-5">
+            <div class="flex items-center justify-between mono text-[11px] mb-3">
+              <span class="text-slate-400">03</span>
+              <span class="text-emerald-400">INCUBATION</span>
+            </div>
+            <div class="text-2xl sm:text-[26px] font-bold tracking-tight text-white">
+              60+ Ventures
+            </div>
+            <p class="mono text-[11px] text-slate-300/80 mt-1.5 uppercase tracking-wide">
+              FORTIFY LABS INCUBATOR &amp; MOMENTUM ACCELERATOR
+            </p>
+          </article>
+
+          <article class="editorial-card p-5">
+            <div class="flex items-center justify-between mono text-[11px] mb-3">
+              <span class="text-slate-400">04</span>
+              <span class="text-emerald-400">GROWTH VC</span>
+            </div>
+            <div class="text-2xl sm:text-[26px] font-bold tracking-tight text-white">
+              Companies
+            </div>
+            <p class="mono text-[11px] text-slate-300/80 mt-1.5 uppercase tracking-wide">
+              VERTEX VENTURES &amp; RED DOT VENTURES
+            </p>
+          </article>
+
+          <article class="editorial-card p-5 sm:col-span-2">
+            <div class="flex items-center justify-between mono text-[11px] mb-3">
+              <span class="text-slate-400">05</span>
+              <span class="text-emerald-400">EXIT RATE</span>
+            </div>
+            <div class="text-2xl sm:text-[26px] font-bold tracking-tight text-white">
+              12 Deals / <span class="text-emerald-400">4 Exits</span>
+            </div>
+            <p class="mono text-[11px] text-slate-300/80 mt-1.5 uppercase tracking-wide">
+              EARLY-STAGE PORTFOLIO (M17, PAYWHERE, ASCENZ, ICARSCLUB)
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 02. WORK -->
+      <section id="work" aria-labelledby="work-heading" class="mt-14 sm:mt-16">
+        <div class="flex items-baseline justify-between border-b hairline-divider pb-2.5 mb-5">
+          <h2 id="work-heading" class="text-lg sm:text-xl font-semibold text-white tracking-tight">
+            Work
+          </h2>
+          <span class="mono text-[11px] text-emerald-400/80">2024 – Present · Singapore</span>
+        </div>
+
+        <article class="editorial-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <h3 class="text-lg sm:text-xl font-semibold text-white">
+                Starstorm Ventures
+              </h3>
+              <p class="mono text-xs text-emerald-300/90 mt-0.5">
+                Founding Partner · 2024 – Present · Singapore
+              </p>
+            </div>
+            <span class="mono text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">
+              operator-vc · active
+            </span>
+          </div>
+
+          <ul class="mt-4 space-y-2 text-sm text-slate-300 leading-relaxed list-disc pl-4 marker:text-emerald-400">
+            <li>Backing and scaling early-stage AI and B2B ventures at Starstorm Ventures across Singapore and APAC.</li>
+            <li>Advise portfolio founders directly on commercial strategy, regional sales expansion, Account-Based Marketing (ABM), and zero-to-one GTM execution.</li>
+            <li>Cultivated an active regional network of enterprise decision-makers, family offices, investors, and AI operators across the APAC AI ecosystem.</li>
+            <li>Hands-on operational support across press engagement, hiring, fundraising, startup operations, and business-development GTM.</li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- 03. PAST WORK EXPERIENCE -->
+      <section id="past-work-experience" aria-labelledby="past-work-heading" class="mt-14 sm:mt-16">
+        <div class="flex items-baseline justify-between border-b hairline-divider pb-2.5 mb-5">
+          <h2 id="past-work-heading" class="text-lg sm:text-xl font-semibold text-white tracking-tight">
+            Past Work Experience
+          </h2>
+          <span class="mono text-[11px] text-emerald-400/80">2007 – 2023 · Singapore &amp; APAC</span>
+        </div>
+
+        <div class="space-y-4">
+          <article class="editorial-card p-5 sm:p-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-semibold text-white">
+                TZAPAC — Fortify Labs
+              </h3>
+              <span class="mono text-xs text-emerald-300/90">
+                Biz Dev Lead · 2021 – 2023 · Singapore
+              </span>
+            </div>
+            <ul class="mt-3 space-y-1.5 text-sm text-slate-300 leading-relaxed list-disc pl-4 marker:text-emerald-400">
+              <li>Built and co-led Fortify Labs, an Asia-wide incubator grooming 30+ Web3, blockchain, and deep-tech startups alongside Momentum Accelerator cohorts.</li>
+              <li>Structured zero-to-one go-to-market (GTM) strategies, narrative positioning, and repeatable customer acquisition blueprints for early-stage founders.</li>
+              <li>Forged institutional, corporate, and enterprise ecosystem partnerships across APAC to accelerate commercial adoption.</li>
+            </ul>
+          </article>
+
+          <article class="editorial-card p-5 sm:p-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-semibold text-white">
+                Wiz.ai
+              </h3>
+              <span class="mono text-xs text-emerald-300/90">
+                Investor &amp; Growth Lead · 2020 – 2021 · Singapore &amp; APAC
+              </span>
+            </div>
+            <ul class="mt-3 space-y-1.5 text-sm text-slate-300 leading-relaxed list-disc pl-4 marker:text-emerald-400">
+              <li>Spearheaded local and regional enterprise sales scaling during the company's foundational growth phase across Singapore and APAC.</li>
+              <li>Helped scale ARR from <strong class="text-white font-medium">$400K to $5.6M in 12 months</strong> via consultative ABM and localized market SOPs.</li>
+              <li>Secured major enterprise accounts across insurance, tier-1 banking, consumer lending, and high-volume contact centers.</li>
+              <li>Expanded commercial deployments into regional technology unicorns including <strong class="text-white font-medium">SEA, Grab, GoTo, Alibaba, and ByteDance</strong>.</li>
+            </ul>
+          </article>
+
+          <article class="editorial-card p-5 sm:p-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-semibold text-white">
+                Vertex Ventures
+              </h3>
+              <span class="mono text-xs text-emerald-300/90">
+                Executive Investment Director · 2015 – 2019 · Singapore
+              </span>
+            </div>
+            <ul class="mt-3 space-y-1.5 text-sm text-slate-300 leading-relaxed list-disc pl-4 marker:text-emerald-400">
+              <li>Hands-on operator-VC supporting growth-stage portfolio companies across product-market fit, regional GTM strategy, and commercial scaling.</li>
+              <li>Partnered closely with B2B SaaS, consumer marketplace, and AI founders to refine enterprise sales positioning and shorten sales cycles.</li>
+              <li>Led investments in <strong class="text-white font-medium">M17 / 17LIVE</strong> (listed on SGX), <strong class="text-white font-medium">HappyFresh</strong> (regional e-grocery pioneer), and <strong class="text-white font-medium">Fazz Financial Group</strong> (YC S17 regional fintech group).</li>
+            </ul>
+          </article>
+
+          <article class="editorial-card p-5 sm:p-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-semibold text-white">
+                Red Dot Ventures
+              </h3>
+              <span class="mono text-xs text-emerald-300/90">
+                Investment Manager · 2012 – 2014 · Singapore
+              </span>
+            </div>
+            <ul class="mt-3 space-y-1.5 text-sm text-slate-300 leading-relaxed list-disc pl-4 marker:text-emerald-400">
+              <li>Evaluated, invested in, and mentored early-stage Singapore deep-tech and B2B software startups from seed to Series A readiness.</li>
+              <li>Led investments into 12 companies achieving profitable exits across <strong class="text-white font-medium">Paywhere</strong>, <strong class="text-white font-medium">Ascenz</strong>, and <strong class="text-white font-medium">iCarsClub</strong>.</li>
+            </ul>
+          </article>
+
+          <article class="editorial-card p-5 sm:p-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-semibold text-white">
+                Zopim (Acquired by Zendesk)
+              </h3>
+              <span class="mono text-xs text-emerald-300/90">
+                Co-Founder · 2007 – 2012 · Singapore
+              </span>
+            </div>
+            <ul class="mt-3 space-y-1.5 text-sm text-slate-300 leading-relaxed list-disc pl-4 marker:text-emerald-400">
+              <li>Co-founded and scaled one of Singapore's earliest successful B2B SaaS platforms, culminating in a strategic acquisition by Zendesk.</li>
+              <li>Led early business development, direct sales, and initial market adoption to build a repeatable SaaS engine from scratch.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 04. CORE COMPETENCIES SECTION -->
+      <section id="core-competencies" aria-labelledby="core-competencies-heading" class="mt-14 sm:mt-16">
+        <div class="flex items-baseline justify-between border-b hairline-divider pb-2.5 mb-5">
+          <h2 id="core-competencies-heading" class="text-lg sm:text-xl font-semibold text-white tracking-tight">
+            Core Competencies
+          </h2>
+          <span class="mono text-[11px] text-emerald-400/80">operator &amp; GTM execution</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <article class="editorial-card p-5">
+            <div class="mono text-[11px] text-emerald-400 mb-1.5">01</div>
+            <h3 class="text-sm sm:text-base font-semibold text-white">
+              Zero-to-One Startup Scaling &amp; Operations
+            </h3>
+            <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-2">
+              Taking early-stage B2B and AI ventures from cold start to repeatable revenue, hiring core operators, and building disciplined operating cadences.
+            </p>
+          </article>
+
+          <article class="editorial-card p-5">
+            <div class="mono text-[11px] text-emerald-400 mb-1.5">02</div>
+            <h3 class="text-sm sm:text-base font-semibold text-white">
+              Creative Growth Hacking &amp; Multi-Channel GTM Execution
+            </h3>
+            <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-2">
+              OSINT-assisted targeting, sharp narrative positioning, and founder-led outbound across enterprise and developer channels.
+            </p>
+          </article>
+
+          <article class="editorial-card p-5">
+            <div class="mono text-[11px] text-emerald-400 mb-1.5">03</div>
+            <h3 class="text-sm sm:text-base font-semibold text-white">
+              Regional Commercial Expansion &amp; Enterprise Sales Strategy
+            </h3>
+            <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-2">
+              Account-Based Marketing (ABM) and tier-1 enterprise penetration across banking, insurance, and APAC unicorns.
+            </p>
+          </article>
+
+          <article class="editorial-card p-5">
+            <div class="mono text-[11px] text-emerald-400 mb-1.5">04</div>
+            <h3 class="text-sm sm:text-base font-semibold text-white">
+              Sales Process Restructuring &amp; Market SOP Customization
+            </h3>
+            <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-2">
+              Pipeline diagnostics, enterprise deal-cycle compression, and localized Singapore and APAC commercial playbooks.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 05. AI INTERESTS SECTION -->
+      <section id="ai-interests" aria-labelledby="ai-interests-heading" class="mt-14 sm:mt-16">
+        <div class="flex items-baseline justify-between border-b hairline-divider pb-2.5 mb-5">
+          <h2 id="ai-interests-heading" class="text-lg sm:text-xl font-semibold text-white tracking-tight">
+            AI Interests
+          </h2>
+          <span class="mono text-[11px] text-emerald-400/80">hands-on models · agentic ops</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <article class="editorial-card p-5">
+            <h3 class="mono text-sm font-medium text-white">
+              Diffusion Models
+            </h3>
+            <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-2">
+              Experimenting with Stable Diffusion since 2023. Training custom character and product LoRAs with Ostris on RunPod GPU instances and local ComfyUI pipelines alongside Krea 2, Qwen visual models, and Hailuo (Minimax).
+            </p>
+            <div class="mono text-[11px] text-emerald-300/90 mt-3 pt-2.5 border-t hairline-divider">
+              ComfyUI · Ostris LoRA · RunPod · Krea 2 · Qwen · Hailuo Minimax
+            </div>
+          </article>
+
+          <article class="editorial-card p-5">
+            <h3 class="mono text-sm font-medium text-white">
+              LLM Models (Local Hosting)
+            </h3>
+            <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-2">
+              Running self-hosted open-weight models locally for private enterprise RAG, specialized domain synthesis, quantized inference weights, and abliterated models for unrestricted analytical evaluation.
+            </p>
+            <div class="mono text-[11px] text-emerald-300/90 mt-3 pt-2.5 border-t hairline-divider">
+              Qwen 2.5 · AnythingLLM · Quantized &amp; Abliterated Open Weights
+            </div>
+          </article>
+
+          <article class="editorial-card p-5">
+            <h3 class="mono text-sm font-medium text-white">
+              Agentic Deployment
+            </h3>
+            <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-2">
+              Architecting and running production multi-agent workflows automating CRM enrichment, outbound OSINT research, HR onboarding, and finance reconciliation pipelines.
+            </p>
+            <div class="mono text-[11px] text-emerald-300/90 mt-3 pt-2.5 border-t hairline-divider">
+              n8n · Hermes Dashboard · dust.tt · grokbot
+            </div>
+          </article>
+
+          <article class="editorial-card p-5">
+            <h3 class="mono text-sm font-medium text-white">
+              AI Education &amp; Delegations
+            </h3>
+            <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-2">
+              Advising Singapore SMEs on practical AI adoption and leading C-suite industry delegations (including Singapore catering executives) to Hangzhou &amp; Shanghai robotics and AI hubs.
+            </p>
+            <div class="mono text-[11px] text-emerald-300/90 mt-3 pt-2.5 border-t hairline-divider">
+              SenseTime · ByteDance · Alibaba · Cainiao · Singapore SMEs
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 06. NETWORKS & ECOSYSTEM NODES SECTION -->
+      <section id="networks" aria-labelledby="networks-heading" class="mt-14 sm:mt-16">
+        <div class="flex items-baseline justify-between border-b hairline-divider pb-2.5 mb-5">
+          <h2 id="networks-heading" class="text-lg sm:text-xl font-semibold text-white tracking-tight">
+            Networks
+          </h2>
+          <span class="mono text-[11px] text-emerald-400/80">Singapore &amp; APAC AI · family offices · industry associations</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <article class="editorial-card p-5">
+            <h3 class="mono text-sm font-semibold text-white">
+              <a href="https://www.digitalnex.asia/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300 underline decoration-emerald-500/30 underline-offset-4">
+                DNEX Asia
+              </a>
+            </h3>
+            <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-2">
+              Premier APAC platform convening AI leaders &amp; key decision makers, digital economy operators, and regional family offices. Curated keynote speakers from <strong class="text-white font-medium">ElevenLabs, Genspark AI, Cresta, and WIZ.AI</strong>, engaging 2,000+ AI leaders.
+            </p>
+          </article>
+
+          <article class="editorial-card p-5">
+            <h3 class="mono text-sm font-semibold text-white">Singapore Industry Associations &amp; NUS</h3>
+            <ul class="mt-2 space-y-1.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed list-disc pl-4 marker:text-emerald-400">
+              <li><strong class="text-white font-medium">ACAPs</strong> — Association of Catering and Asset Products / Singapore Catering Association.</li>
+              <li><strong class="text-white font-medium">Institute of Singapore Chartered Accountants</strong> — Finance, governance, and enterprise leadership network.</li>
+              <li><strong class="text-white font-medium">NUS Enterprise</strong> — National University of Singapore venture-building and deep-tech ecosystem.</li>
+            </ul>
+          </article>
+
+          <article class="editorial-card p-5">
+            <h3 class="mono text-sm font-semibold text-white">Ecosystem &amp; Industry Affiliations</h3>
+            <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-2">
+              Active across Singapore and APAC deep-tech, venture, and fintech nodes including <strong class="text-white font-medium">65labs, E27, Tech in Asia, Deep Tech Summit, SWITCH, and Singapore Fintech Festival</strong>.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 07. CONTACT SECTION -->
+      <section id="contact" aria-labelledby="contact-heading" class="mt-14 sm:mt-16">
+        <div class="flex items-baseline justify-between border-b hairline-divider pb-2.5 mb-5">
+          <h2 id="contact-heading" class="text-lg sm:text-xl font-semibold text-white tracking-tight">
+            Contact
+          </h2>
+          <span class="mono text-[11px] text-emerald-400/80">Singapore &amp; APAC</span>
+        </div>
+
+        <div class="editorial-panel p-6 sm:p-7">
+          <p class="text-base sm:text-lg font-medium text-white">
+            Scaling an early-stage B2B AI venture or restructuring enterprise GTM across Singapore &amp; APAC?
+          </p>
+          <p class="text-sm text-slate-300 mt-1.5 max-w-xl">
+            Connect directly via LinkedIn.
+          </p>
+
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <a
+              href="https://sg.linkedin.com/in/julian-low-"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="no-print btn-primary-editorial mono text-xs px-4 py-2.5 font-medium"
+            >
+              LinkedIn →
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Colophon Footer -->
+      <footer class="mt-14 pt-6 border-t hairline-divider flex flex-col sm:flex-row sm:items-center justify-between gap-4 mono text-[11px] text-slate-400">
+        <div class="no-print flex flex-wrap items-center gap-4">
+          <a href="#top" class="hover:text-emerald-300">top</a>
+          <a href="#highlights" class="hover:text-emerald-300">Highlights</a>
+          <a href="#work" class="hover:text-emerald-300">Work</a>
+          <a href="#past-work-experience" class="hover:text-emerald-300">Past Work Experience</a>
+          <a href="#core-competencies" class="hover:text-emerald-300">Core Competencies</a>
+          <a href="#ai-interests" class="hover:text-emerald-300">AI Interests</a>
+          <a href="#networks" class="hover:text-emerald-300">Networks</a>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Three.js 3D Singapore Marina Bay Green Wireframe Skyline -->
+  <script>
+    (function () {
+      const toastEl = document.getElementById('copy-toast');
+      let toastTimer = null;
+
+      function copyToClipboard(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          // Fallback ignored in restricted frames
+        }
+        document.body.removeChild(textarea);
+
+        if (toastEl) {
+          toastEl.textContent = 'copied ' + text + ' to clipboard';
+          toastEl.classList.remove('opacity-0', 'translate-y-2');
+          toastEl.classList.add('opacity-100', 'translate-y-0');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toastEl.classList.add('opacity-0', 'translate-y-2');
+            toastEl.classList.remove('opacity-100', 'translate-y-0');
+          }, 2200);
+        }
+      }
+
+      document.querySelectorAll('[data-copy-email]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          copyToClipboard(btn.getAttribute('data-copy-email'));
+        });
+      });
+
+      const sectionIds = [
+        'highlights',
+        'work',
+        'past-work-experience',
+        'core-competencies',
+        'ai-interests',
+        'networks',
+        'contact'
+      ];
+      const navLinks = Array.from(document.querySelectorAll('header nav a.nav-link'));
+
+      function updateScrollSpy() {
+        const triggerY = window.scrollY + 150;
+        let currentId = sectionIds[0];
+        for (let i = 0; i < sectionIds.length; i++) {
+          const sec = document.getElementById(sectionIds[i]);
+          if (sec && sec.offsetTop <= triggerY) {
+            currentId = sectionIds[i];
+          }
+        }
+        navLinks.forEach(function (link) {
+          const href = link.getAttribute('href');
+          link.classList.toggle('active', href === '#' + currentId);
+        });
+      }
+      window.addEventListener('scroll', updateScrollSpy, { passive: true });
+      updateScrollSpy();
+
+      let userYaw = 0;
+      let userPitch = 0;
+
+      if (typeof THREE === 'undefined') return;
+      const container = document.getElementById('city-canvas-wrap');
+      if (!container) return;
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x040908, 0.0029);
+
+      const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.5, 650);
+      const baseCamPos = new THREE.Vector3(4, 9.2, 118);
+      const baseLookAt = new THREE.Vector3(3, 18.5, 0);
+      camera.position.copy(baseCamPos);
+      camera.lookAt(baseLookAt);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      container.appendChild(renderer.domElement);
+
+      const hullMat = new THREE.MeshBasicMaterial({
+        color: 0x040b09,
+        polygonOffset: true,
+        polygonOffsetFactor: 1.5,
+        polygonOffsetUnits: 1.5
+      });
+      const oculusDarkMat = new THREE.MeshBasicMaterial({
+        color: 0x010403,
+        side: THREE.DoubleSide,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1
+      });
+      const linePrimary = new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.78 });
+      const lineBright = new THREE.LineBasicMaterial({ color: 0x6ee7b7, transparent: true, opacity: 0.92 });
+      const lineSubtle = new THREE.LineBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.34 });
+      const lineFaint = new THREE.LineBasicMaterial({ color: 0x059669, transparent: true, opacity: 0.2 });
+
+      const skylineGroup = new THREE.Group();
+      scene.add(skylineGroup);
+
+      function addOccludedBlock(parent, geometry, edgeMat, thresholdAngle) {
+        const group = new THREE.Group();
+        const mesh = new THREE.Mesh(geometry, hullMat);
+        const edges = new THREE.EdgesGeometry(geometry, thresholdAngle || 14);
+        const line = new THREE.LineSegments(edges, edgeMat || linePrimary);
+        group.add(mesh);
+        group.add(line);
+        parent.add(group);
+        return group;
+      }
+
+      // Marina Bay Sands
+      const mbsGroup = new THREE.Group();
+      mbsGroup.position.set(-46, 0, -4);
+      mbsGroup.rotation.y = 0.22;
+      skylineGroup.add(mbsGroup);
+
+      const towerOffsets = [-10.5, 0, 10.5];
+      const towerHeight = 44;
+      towerOffsets.forEach(function (xOff) {
+        const segsY = 14;
+        const w = 7.4;
+        const dBase = 6.2;
+        const verts = [];
+        const indices = [];
+        for (let iy = 0; iy <= segsY; iy++) {
+          const t = iy / segsY;
+          const y = t * towerHeight;
+          const flare = Math.pow(1 - t, 1.85) * 3.8;
+          const zShift = Math.pow(1 - t, 1.7) * 1.6;
+          const halfW = w * 0.5;
+          const zFront = dBase * 0.5 + flare * 0.65 + zShift;
+          const zBack = -dBase * 0.5 - flare * 0.35 + zShift * 0.3;
+          verts.push(xOff - halfW, y, zFront, xOff + halfW, y, zFront, xOff + halfW, y, zBack, xOff - halfW, y, zBack);
+        }
+        for (let iy = 0; iy < segsY; iy++) {
+          const rowA = iy * 4;
+          const rowB = (iy + 1) * 4;
+          for (let s = 0; s < 4; s++) {
+            const sNext = (s + 1) % 4;
+            indices.push(rowA + s, rowA + sNext, rowB + sNext, rowA + s, rowB + sNext, rowB + s);
+          }
+        }
+        const topRow = segsY * 4;
+        indices.push(topRow, topRow + 1, topRow + 2, topRow, topRow + 2, topRow + 3);
+        const towerGeo = new THREE.BufferGeometry();
+        towerGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+        towerGeo.setIndex(indices);
+        towerGeo.computeVertexNormals();
+        addOccludedBlock(mbsGroup, towerGeo, linePrimary, 12);
+      });
+
+      const skyparkShape = new THREE.Shape();
+      skyparkShape.moveTo(-16.5, -3.2);
+      skyparkShape.lineTo(14.5, -3.4);
+      skyparkShape.quadraticCurveTo(23.8, -2.6, 25.5, 0.0);
+      skyparkShape.quadraticCurveTo(23.8, 2.6, 14.5, 3.4);
+      skyparkShape.lineTo(-16.5, 3.2);
+      skyparkShape.quadraticCurveTo(-18.8, 0, -16.5, -3.2);
+
+      const skyparkGeo = new THREE.ExtrudeGeometry(skyparkShape, {
+        depth: 2.3,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: 0.45,
+        bevelThickness: 0.55
+      });
+      skyparkGeo.rotateX(Math.PI / 2);
+      const skyparkBlock = addOccludedBlock(mbsGroup, skyparkGeo, lineBright, 15);
+      skyparkBlock.position.set(0, towerHeight + 2.5, 0.4);
+
+      // 10-Petal ArtScience Museum Lotus
+      const lotusGroup = new THREE.Group();
+      lotusGroup.position.set(-14.5, 0, 25);
+      skylineGroup.add(lotusGroup);
+
+      const basePromGeo = new THREE.CylinderGeometry(10.6, 11.2, 0.9, 36);
+      const baseProm = addOccludedBlock(lotusGroup, basePromGeo, linePrimary, 12);
+      baseProm.position.y = 0.45;
+
+      const bowlBaseY = 4.55;
+      const strutPts = [];
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + 0.16;
+        const fx = Math.cos(a) * 4.6;
+        const fz = Math.sin(a) * 4.6;
+        const tx = Math.cos(a) * 6.25;
+        const tz = Math.sin(a) * 6.25;
+        const colVec = new THREE.Vector3(tx - fx, bowlBaseY - 0.9, tz - fz);
+        const colGeo = new THREE.BoxGeometry(0.42, colVec.length(), 0.42);
+        const colBlock = addOccludedBlock(lotusGroup, colGeo, lineBright, 15);
+        colBlock.position.set((fx + tx) * 0.5, 0.9 + (bowlBaseY - 0.9) * 0.5, (fz + tz) * 0.5);
+        colBlock.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), colVec.clone().normalize());
+
+        const aNext = ((i + 1) / 10) * Math.PI * 2 + 0.16;
+        const ix1 = Math.cos(a) * 3.2;
+        const iz1 = Math.sin(a) * 3.2;
+        const ix2 = Math.cos(aNext) * 3.2;
+        const iz2 = Math.sin(aNext) * 3.2;
+        strutPts.push(ix1, 0.9, iz1, (ix1 + ix2) * 0.5, bowlBaseY - 0.35, (iz1 + iz2) * 0.5);
+        strutPts.push(ix2, 0.9, iz2, (ix1 + ix2) * 0.5, bowlBaseY - 0.35, (iz1 + iz2) * 0.5);
+      }
+      const strutGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(strutPts, 3));
+      lotusGroup.add(new THREE.LineSegments(strutGeo, linePrimary));
+
+      const petalSpecs = [
+        { ang: Math.PI * 1.00, height: 15.8, rTip: 9.8, wBase: 3.2, wTip: 2.35, depthTip: 1.85, curl: 1.45 },
+        { ang: Math.PI * 1.22, height: 13.0, rTip: 8.6, wBase: 3.1, wTip: 2.30, depthTip: 1.75, curl: 1.25 },
+        { ang: Math.PI * 1.46, height: 11.4, rTip: 8.1, wBase: 3.0, wTip: 2.25, depthTip: 1.70, curl: 1.15 },
+        { ang: Math.PI * 1.70, height: 9.8,  rTip: 7.9, wBase: 2.9, wTip: 2.15, depthTip: 1.65, curl: 1.10 },
+        { ang: Math.PI * 1.94, height: 9.4,  rTip: 8.6, wBase: 3.0, wTip: 2.15, depthTip: 1.65, curl: 1.30 },
+        { ang: Math.PI * 0.14, height: 8.3,  rTip: 7.9, wBase: 2.85, wTip: 2.05, depthTip: 1.65, curl: 1.05 },
+        { ang: Math.PI * 0.33, height: 8.0,  rTip: 7.7, wBase: 2.95, wTip: 2.15, depthTip: 1.75, curl: 0.98 },
+        { ang: Math.PI * 0.52, height: 7.7,  rTip: 7.6, wBase: 3.00, wTip: 2.20, depthTip: 1.78, curl: 0.95 },
+        { ang: Math.PI * 0.71, height: 7.9,  rTip: 7.8, wBase: 2.90, wTip: 2.10, depthTip: 1.72, curl: 1.02 },
+        { ang: Math.PI * 0.85, height: 10.2, rTip: 8.5, wBase: 2.95, wTip: 2.10, depthTip: 1.70, curl: 1.20 }
+      ];
+
+      const profileTemplate = [
+        { tx: -1.00, nr:  0.85 }, { tx: -0.42, nr:  1.00 }, { tx:  0.42, nr:  1.00 }, { tx:  1.00, nr:  0.85 },
+        { tx:  0.88, nr: -0.78 }, { tx:  0.35, nr: -0.92 }, { tx: -0.35, nr: -0.92 }, { tx: -0.88, nr: -0.78 }
+      ];
+
+      petalSpecs.forEach(function (spec) {
+        const vSegs = 14;
+        const ringCount = profileTemplate.length;
+        const dirX = Math.cos(spec.ang);
+        const dirZ = Math.sin(spec.ang);
+        const tanX = -dirZ;
+        const tanZ = dirX;
+        const positions = [];
+        const indices = [];
+        const topRingPoints = [];
+
+        for (let iv = 0; iv <= vSegs; iv++) {
+          const v = iv / vSegs;
+          const outward = 2.1 + Math.sin(v * Math.PI * 0.58) * (spec.rTip - 1.6) - Math.pow(Math.max(0, v - 0.68), 2.0) * 3.2 * spec.curl;
+          const yCenter = bowlBaseY + Math.pow(v, 1.38) * (spec.height - bowlBaseY);
+          const halfW = (spec.wBase * (1 - v * 0.32) + spec.wTip * (v * 0.32)) * 0.5 * (0.58 + 0.42 * Math.sin(v * Math.PI * 0.65 + 0.35));
+          const halfD = (0.55 + 0.45 * v) * spec.depthTip * 0.5;
+          const tipTilt = iv === vSegs ? 0.28 : 0.0;
+
+          for (let ip = 0; ip < ringCount; ip++) {
+            const pt = profileTemplate[ip];
+            const pinch = 0.42 + 0.58 * Math.pow(v, 0.55);
+            const localTan = pt.tx * halfW * pinch;
+            const localRad = outward + pt.nr * halfD * pinch;
+            const localY = yCenter - (pt.nr < 0 ? tipTilt : -tipTilt * 0.35);
+            const wx = dirX * localRad + tanX * localTan;
+            const wz = dirZ * localRad + tanZ * localTan;
+            positions.push(wx, localY, wz);
+            if (iv === vSegs) topRingPoints.push(new THREE.Vector3(wx, localY, wz));
+          }
+        }
+
+        for (let iv = 0; iv < vSegs; iv++) {
+          const rA = iv * ringCount;
+          const rB = (iv + 1) * ringCount;
+          for (let ip = 0; ip < ringCount; ip++) {
+            const ipNext = (ip + 1) % ringCount;
+            indices.push(rA + ip, rA + ipNext, rB + ipNext, rA + ip, rB + ipNext, rB + ip);
+          }
+        }
+
+        const shellGeo = new THREE.BufferGeometry();
+        shellGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        shellGeo.setIndex(indices);
+        shellGeo.computeVertexNormals();
+        lotusGroup.add(new THREE.Mesh(shellGeo, hullMat));
+
+        for (let ip = 0; ip < ringCount; ip++) {
+          const seamPts = [];
+          for (let iv = 0; iv <= vSegs; iv++) {
+            const idx = (iv * ringCount + ip) * 3;
+            seamPts.push(positions[idx], positions[idx + 1], positions[idx + 2]);
+          }
+          const seamGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(seamPts, 3));
+          lotusGroup.add(new THREE.Line(seamGeo, ip % 4 === 0 ? lineBright : lineSubtle));
+        }
+
+        if (topRingPoints.length === ringCount) {
+          const centerTip = new THREE.Vector3();
+          topRingPoints.forEach(function (p) { centerTip.add(p); });
+          centerTip.multiplyScalar(1 / ringCount);
+          const outerRimPts = [];
+          const capVerts = [centerTip.x, centerTip.y - 0.08, centerTip.z];
+          const capIndices = [];
+          topRingPoints.forEach(function (p) {
+            outerRimPts.push(p.x, p.y, p.z);
+            capVerts.push(p.x, p.y - 0.04, p.z);
+          });
+          outerRimPts.push(topRingPoints[0].x, topRingPoints[0].y, topRingPoints[0].z);
+          for (let ip = 1; ip <= ringCount; ip++) {
+            capIndices.push(0, ip, (ip % ringCount) + 1);
+          }
+          const oculusCapGeo = new THREE.BufferGeometry();
+          oculusCapGeo.setAttribute('position', new THREE.Float32BufferAttribute(capVerts, 3));
+          oculusCapGeo.setIndex(capIndices);
+          lotusGroup.add(new THREE.Mesh(oculusCapGeo, oculusDarkMat));
+          const outerRimGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(outerRimPts, 3));
+          lotusGroup.add(new THREE.Line(outerRimGeo, lineBright));
+        }
+      });
+
+      // Helix Bridge
+      const bridgeGroup = new THREE.Group();
+      bridgeGroup.position.set(10, 0, 26);
+      skylineGroup.add(bridgeGroup);
+
+      const deck = addOccludedBlock(bridgeGroup, new THREE.BoxGeometry(58, 0.7, 3.4), linePrimary, 15);
+      deck.position.set(10, 3.2, 0);
+
+      const helixPtsA = [];
+      const helixPtsB = [];
+      for (let i = 0; i <= 100; i++) {
+        const t = i / 100;
+        const hx = -17 + t * 52;
+        const angle = t * Math.PI * 15;
+        helixPtsA.push(hx, 4.35 + Math.sin(angle) * 1.15, 1.6 + Math.cos(angle) * 1.15);
+        helixPtsB.push(hx, 4.35 + Math.sin(angle + Math.PI) * 1.15, 1.6 + Math.cos(angle + Math.PI) * 1.15);
+      }
+      bridgeGroup.add(new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(helixPtsA, 3)), lineBright));
+      bridgeGroup.add(new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(helixPtsB, 3)), linePrimary));
+
+      // CBD Towers
+      const cbdGroup = new THREE.Group();
+      skylineGroup.add(cbdGroup);
+      const towersData = [
+        { x: -30, z: -18, w: 6.5, d: 6.0, h: 31 },
+        { x: -23, z: -14, w: 5.8, d: 5.5, h: 27 },
+        { x: -17, z: -20, w: 6.4, d: 6.2, h: 29 },
+        { x: -11, z: -16, w: 5.6, d: 5.4, h: 28 },
+        { x: -4.5, z: -19, w: 6.2, d: 5.8, h: 24 },
+        { x: 1.5, z: -14, w: 5.6, d: 5.6, h: 31 },
+        { x: 7.4, z: -16, w: 5.8, d: 5.8, h: 34.5 },
+        { x: 13.5, z: -22, w: 6.0, d: 5.5, h: 21 },
+        { x: 19.5, z: -17, w: 6.5, d: 6.0, h: 26 },
+        { x: 24.8, z: -12, w: 4.8, d: 4.8, h: 38.5 },
+        { x: 30.5, z: -19, w: 6.2, d: 5.8, h: 24 },
+        { x: 35.8, z: -13, w: 6.4, d: 6.4, h: 34 },
+        { x: 41.5, z: -21, w: 5.8, d: 5.6, h: 20 }
+      ];
+      towersData.forEach(function (t) {
+        const block = addOccludedBlock(cbdGroup, new THREE.BoxGeometry(t.w, t.h, t.d), linePrimary, 14);
+        block.position.set(t.x, t.h * 0.5, t.z);
+      });
+
+      // Singapore Flyer
+      const flyerAnchor = new THREE.Group();
+      flyerAnchor.position.set(52, 0, 6);
+      flyerAnchor.rotation.y = -0.34;
+      skylineGroup.add(flyerAnchor);
+
+      const hubY = 28.5;
+      const outerR = 23.5;
+      const innerR = 20.8;
+      const rimDepth = 2.6;
+
+      const supportPts = [
+        -4.8, 0, rimDepth * 0.85, 0, hubY, rimDepth * 0.7,
+         4.8, 0, rimDepth * 0.85, 0, hubY, rimDepth * 0.7,
+        -4.8, 0, -rimDepth * 0.85, 0, hubY, -rimDepth * 0.7,
+         4.8, 0, -rimDepth * 0.85, 0, hubY, -rimDepth * 0.7
+      ];
+      flyerAnchor.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(supportPts, 3)), linePrimary));
+
+      const wheelGroup = new THREE.Group();
+      wheelGroup.position.set(0, hubY, 0);
+      flyerAnchor.add(wheelGroup);
+
+      const trussPts = [];
+      for (let i = 0; i < 56; i++) {
+        const a1 = (i / 56) * Math.PI * 2;
+        const a2 = ((i + 1) / 56) * Math.PI * 2;
+        const c1 = Math.cos(a1), s1 = Math.sin(a1);
+        const c2 = Math.cos(a2), s2 = Math.sin(a2);
+        [-rimDepth * 0.5, rimDepth * 0.5].forEach(function (zOff) {
+          trussPts.push(c1 * outerR, s1 * outerR, zOff, c2 * outerR, s2 * outerR, zOff);
+          trussPts.push(c1 * innerR, s1 * innerR, zOff, c2 * innerR, s2 * innerR, zOff);
+          trussPts.push(c1 * innerR, s1 * innerR, zOff, c1 * outerR, s1 * outerR, zOff);
+        });
+      }
+      wheelGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(trussPts, 3)), lineBright));
+
+      const capsules = [];
+      const capGeo = new THREE.CylinderGeometry(0.82, 0.82, 2.3, 10);
+      capGeo.rotateX(Math.PI / 2);
+      for (let c = 0; c < 28; c++) {
+        const cAng = (c / 28) * Math.PI * 2;
+        const capPivot = new THREE.Group();
+        capPivot.position.set(Math.cos(cAng) * (outerR + 1.05), Math.sin(cAng) * (outerR + 1.05), 0);
+        addOccludedBlock(capPivot, capGeo, lineBright, 18);
+        wheelGroup.add(capPivot);
+        capsules.push(capPivot);
+      }
+
+      // Marina Reservoir Ripples
+      const waterGroup = new THREE.Group();
+      skylineGroup.add(waterGroup);
+      const rippleLines = [];
+      for (let r = 0; r < 18; r++) {
+        const zPos = 36 + r * 3.8;
+        const pts = new Float32Array(65 * 3);
+        for (let c = 0; c <= 64; c++) {
+          pts[c * 3] = -96 + (c / 64) * 192;
+          pts[c * 3 + 1] = 0;
+          pts[c * 3 + 2] = zPos;
+        }
+        const rGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pts, 3));
+        const line = new THREE.Line(rGeo, r < 6 ? lineSubtle : lineFaint);
+        waterGroup.add(line);
+        rippleLines.push({ line: line, rowIdx: r });
+      }
+
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+      let pointerParallaxX = 0;
+      let pointerParallaxY = 0;
+
+      renderer.domElement.addEventListener('mousedown', function (e) {
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+      window.addEventListener('mouseup', function () { isDragging = false; });
+      window.addEventListener('mousemove', function (e) {
+        pointerParallaxX = (e.clientX / window.innerWidth - 0.5) * 2.2;
+        pointerParallaxY = (e.clientY / window.innerHeight - 0.5) * 1.1;
+        if (!isDragging) return;
+        userYaw = Math.max(-0.55, Math.min(0.55, userYaw - (e.clientX - prevX) * 0.0035));
+        userPitch = Math.max(-0.12, Math.min(0.28, userPitch + (e.clientY - prevY) * 0.0025));
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+
+      let touchDragging = false;
+      let prevTouchX = 0;
+      let prevTouchY = 0;
+      renderer.domElement.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1) return;
+        touchDragging = true;
+        prevTouchX = e.touches[0].clientX;
+        prevTouchY = e.touches[0].clientY;
+      }, { passive: true });
+      window.addEventListener('touchend', function () { touchDragging = false; }, { passive: true });
+      window.addEventListener('touchmove', function (e) {
+        if (!touchDragging || e.touches.length !== 1) return;
+        const tx = e.touches[0].clientX;
+        const ty = e.touches[0].clientY;
+        const dx = tx - prevTouchX;
+        const dy = ty - prevTouchY;
+        if (Math.abs(dx) > Math.abs(dy) * 1.15) {
+          userYaw = Math.max(-0.55, Math.min(0.55, userYaw - dx * 0.004));
+          pointerParallaxX = Math.max(-1.1, Math.min(1.1, (tx / window.innerWidth - 0.5) * 2.2));
+        }
+        prevTouchX = tx;
+        prevTouchY = ty;
+      }, { passive: true });
+
+      function handleResize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        camera.aspect = w / h;
+        camera.fov = w < 640 ? 50 : w < 1024 ? 42 : 38;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+      window.addEventListener('resize', handleResize);
+      handleResize();
+
+      const clock = new THREE.Clock();
+      let smoothScroll = 0;
+      let smoothYaw = 0;
+      let smoothPitch = 0;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+
+        const wheelAngle = t * 0.055;
+        wheelGroup.rotation.z = wheelAngle;
+        for (let i = 0; i < capsules.length; i++) {
+          capsules[i].rotation.z = -wheelAngle;
+        }
+
+        for (let r = 0; r < rippleLines.length; r++) {
+          const item = rippleLines[r];
+          const arr = item.line.geometry.attributes.position.array;
+          for (let c = 0; c <= 64; c++) {
+            const xVal = arr[c * 3];
+            arr[c * 3 + 1] = Math.sin(xVal * 0.09 + t * 1.15 + item.rowIdx * 0.55) * 0.14;
+          }
+          item.line.geometry.attributes.position.needsUpdate = true;
+        }
+
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const scrollRatio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        smoothScroll += (scrollRatio - smoothScroll) * 0.06;
+        smoothYaw += (userYaw - smoothYaw) * 0.08;
+        smoothPitch += (userPitch - smoothPitch) * 0.08;
+
+        const radius = baseCamPos.z - smoothScroll * 12;
+        const camX = baseCamPos.x + Math.sin(smoothYaw) * radius * 0.65 + pointerParallaxX * 1.4;
+        const camY = baseCamPos.y + smoothScroll * 4.5 + smoothPitch * 26 - pointerParallaxY * 0.8;
+        const camZ = Math.cos(smoothYaw) * radius;
+
+        camera.position.set(camX, Math.max(3.2, camY), camZ);
+        camera.lookAt(baseLookAt.x + smoothScroll * 2.0, baseLookAt.y + smoothScroll * 1.5, baseLookAt.z);
+        renderer.render(scene, camera);
+      }
+
+      window.onload = function () {
+        animate();
+      };
+    })();
+  </script>
+</body>
+</html>
